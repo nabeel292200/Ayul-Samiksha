@@ -1,0 +1,164 @@
+// Builds ./site from the pristine mirror in ./ref, replacing ONLY the client details.
+// Usage: node build.js
+const fs = require('fs'), path = require('path');
+const REF = path.join(__dirname, 'ref'), OUT = path.join(__dirname, 'site');
+
+// ---------------------------------------------------------------- client details
+const C = require('./client.js');
+
+// ---------------------------------------------------------------- helpers
+const copyDir = (a, b) => {
+  fs.mkdirSync(b, { recursive: true });
+  for (const f of fs.readdirSync(a)) {
+    if (['rsc.txt', 'data.json'].includes(f) && a === REF) continue;
+    const s = path.join(a, f), d = path.join(b, f);
+    fs.statSync(s).isDirectory() ? copyDir(s, d) : fs.copyFileSync(s, d);
+  }
+};
+fs.rmSync(OUT, { recursive: true, force: true });
+copyDir(REF, OUT);
+
+// ---------------------------------------------------------------- config (page payload)
+let html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
+const m = html.match(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/);
+const rsc = JSON.parse(m[1]);
+const lines = rsc.split('\n');
+const li = lines.findIndex(l => l.includes('"web_template_id":"crt40"'));
+const start = lines[li].indexOf('{"data":') + 8;
+let depth = 0, j = start;
+for (; j < lines[li].length; j++) {
+  const c = lines[li][j];
+  if (c === '{') depth++;
+  else if (c === '}') { depth--; if (!depth) break; }
+  else if (c === '"') { j++; while (lines[li][j] !== '"') { if (lines[li][j] === '\\') j++; j++; } }
+}
+const data = JSON.parse(lines[li].slice(start, j + 1));
+const cfg = data.config;
+const t = (o, text) => { o.text = text; };
+
+cfg.targetDate.date = C.weddingISO;
+t(cfg.brideName, C.bride.first);
+t(cfg.groomName, C.groom.first);
+t(cfg.brideFullName, '{brideName} ' + C.family);
+t(cfg.groomFullName, '{groomName} ' + C.family);
+t(cfg.scratchDate, C.scratchDate);
+t(cfg.scratchTime, C.scratchTime);
+
+C.story.forEach((s, i) => {
+  const it = cfg.loveStoryItems[i];
+  t(it.year, s.year); t(it.dateLabel, s.dateLabel); t(it.title, s.title); t(it.description, s.description);
+});
+
+const fam = (list, people) => {
+  people.forEach((p, i) => { t(list[i].role, p.role); t(list[i].name, p.name.toUpperCase()); });
+  list.length = people.length;
+};
+fam(cfg.groomFamilyMembers, C.groom.familyMembers);
+fam(cfg.brideFamilyMembers, C.bride.familyMembers);
+t(cfg.groomFamilyDetail, C.groom.detail);
+t(cfg.brideFamilyDetail, C.bride.detail);
+
+t(cfg.venueName, C.mainVenue.name);
+t(cfg.location, C.mainVenue.address);
+
+// events (timeline) – keep the original object shape, re-use the original entries as templates
+const evTpl = cfg.timelineSectionEvents;
+const events = C.events.map((e, i) => {
+  const o = evTpl[i];
+  t(o.name, e.name); t(o.date, e.date); t(o.time, e.time); t(o.venue, e.venue);
+  t(o.attire, e.attire); t(o.icon, e.icon); t(o.day, e.day); t(o.address, e.address);
+  o.mapUrl.url = e.mapUrl;
+  if (e.sublabel) { if (o.sublabel) t(o.sublabel, e.sublabel); } else delete o.sublabel;
+  return o;
+});
+cfg.timelineSectionEvents = events;
+t(cfg.timelineSectionEyebrow, C.timelineEyebrow);
+
+// venues list (kept in step with the events)
+const vTpl = cfg.venuesList;
+cfg.venuesList = C.venues.map((v, i) => {
+  const o = vTpl[i];
+  t(o.name, v.name); t(o.celebrations, v.celebrations); t(o.address, v.address);
+  t(o.date, v.date); t(o.time, v.time);
+  o.directionsUrl.url = v.directionsUrl; o.mapEmbedUrl.url = v.embedUrl;
+  return o;
+});
+
+// RSVP / contacts / footer
+t(cfg.rsvpwhatsappPhone, C.rsvpPhone);
+C.contacts.forEach((c, i) => {
+  const o = cfg.contactsList[i];
+  t(o.name, c.name.toUpperCase()); t(o.relation, c.relation); t(o.phone, c.phone);
+});
+t(cfg.footerDate, C.footerDate);
+
+data.title = C.pageTitle;
+data.description = C.pageDescription;
+
+// internal ids that still carry the previous client's names (not visible, renamed for cleanliness)
+const idMap = { 'story-2019':'story-1','story-2021':'story-2','story-2025':'story-3','sharma-residence':'venue-1','grand-lawns':'venue-2','contact-rohan':'contact-1','contact-nisha':'contact-2',
+  'haldi':'bandoli','evt-haldi-':'evt-bandoli-','mehndi':'mamera','evt-mehndi-':'evt-mamera-' };
+let dataStr = JSON.stringify(data);
+for (const [a, b] of Object.entries(idMap)) dataStr = dataStr.split('"id":"' + a + (a.endsWith('-') ? '' : '"')).join('"id":"' + b + (a.endsWith('-') ? '' : '"'));
+Object.assign(data, JSON.parse(dataStr));
+
+// write payload back
+lines[li] = lines[li].slice(0, start) + JSON.stringify(data) + lines[li].slice(j + 1);
+const enc = JSON.stringify(lines.join("\n")).replace(/[<>&\u2028\u2029]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+html = html.replace(m[1], () => enc);
+
+// server-rendered gate (must match client render to avoid hydration mismatch)
+const gateOld = '<span>Rahul</span> &amp;<!-- --> <span>Priya</span>';
+if (!html.includes(gateOld)) throw new Error('gate markup not found');
+html = html.replace(gateOld, '<span>' + C.groom.first + '</span> &amp;<!-- --> <span>' + C.bride.first + '</span>');
+
+// <head> metadata (title / og / twitter)
+const oldTitle = 'Royal Wedding Website with a Beautiful Palace Theme';
+const oldDesc = 'Explore a Royal Wedding Website with elegant palace designs, beautiful wedding invitations, traditional events, venue details and RSVP information.';
+html = html.split(oldTitle).join(C.pageTitle).split(oldDesc).join(C.pageDescription);
+
+// ---------------------------------------------------------------- chunk fallbacks (never shown while config is present, scrubbed anyway)
+const chunkDir = path.join(OUT, '_next/static/chunks');
+const page = path.join(chunkDir, '2_37jfhymdbva.js');
+let js = fs.readFileSync(page, 'utf8');
+js = js.replace('`${U} Verma`', '`${U} ' + C.family + '`').replace('`${O} Sharma`', '`${O} ' + C.family + '`');
+for (const lbl of ['Deer Park','Green Park','ग्रीन पार्क','● Sharma Inn',"Haldiram's - Green Park",'ARJUN NAGAR','GAUTAM NAGAR','Masjid Moth','B-12']) { const needle='children:'+JSON.stringify(lbl); if(!js.includes(needle)) throw new Error('label not found '+lbl); js = js.split(needle).join('children:""'); }
+fs.writeFileSync(page, js);
+
+fs.writeFileSync(path.join(OUT, 'index.html'), html);
+// og/twitter preview image is the previous client's thumbnail -> drop it
+html = html.replace(/<meta property="og:image"[^>]*>/, '').replace(/<meta name="twitter:image"[^>]*>/, '');
+fs.writeFileSync(path.join(OUT, 'index.html'), html);
+
+// ---------------------------------------------------------------- bundle remote media locally (original assets, unchanged)
+(async () => {
+  const cache = path.join(__dirname, 'assets-cache');
+  fs.mkdirSync(cache, { recursive: true });
+  const targets = [path.join(OUT, 'index.html')];
+  for (const f of fs.readdirSync(chunkDir)) if (f.endsWith('.js')) targets.push(path.join(chunkDir, f));
+  const re = /https:\/\/media\.craftyart\.cloud\/(assets\/(?:image|video|audio)\/[A-Za-z0-9_.\-]+)/g;
+  const found = new Set();
+  const used = targets.filter(f => { const s = fs.readFileSync(f, 'utf8'); let hit = false; for (const x of s.matchAll(re)) { found.add(x[1]); hit = true; } return hit; });
+  // only keep assets referenced by the files this page loads (index.html + the 11 loaded chunks)
+  const loaded = new Set(['index.html','0wf2rmyoojkx7.js','26g4tn5b226u5.js','1pq-tbmkfqa45.js','38nu1wim2s6-m.js','09li_xyfxi1ie.js','0c65en5r8_wy6.js','1gamyp67gt1rc.js','2dv9izr572cdq.js','2zdz8_p9tk58u.js','2i3c84dsykf2u.js','2_37jfhymdbva.js']);
+  const need = new Set();
+  for (const f of targets) if (loaded.has(path.basename(f))) for (const x of fs.readFileSync(f, 'utf8').matchAll(re)) need.add(x[1]);
+  for (const a of need) {
+    const dest = path.join(OUT, a), c = path.join(cache, a.replace(/\//g, '__'));
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    if (!fs.existsSync(c)) {
+      const r = await fetch('https://media.craftyart.cloud/' + a);
+      if (!r.ok) { console.log('SKIP (not available)', a, r.status); continue; }
+      fs.writeFileSync(c, Buffer.from(await r.arrayBuffer()));
+    }
+    fs.copyFileSync(c, dest);
+  }
+  const have = a => fs.existsSync(path.join(OUT, a));
+  for (const f of targets) if (loaded.has(path.basename(f))) {
+    let s = fs.readFileSync(f, 'utf8');
+    s = s.replace(re, (all, a) => have(a) ? '/' + a : all);
+    fs.writeFileSync(f, s);
+  }
+  console.log('bundled', need.size, 'media files');
+  console.log('built', OUT);
+})();

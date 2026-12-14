@@ -1,0 +1,9 @@
+{
+  "name": "jain-wedding-invitation",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && node serve.js site 3100",
+    "start": "node serve.js site 3100"
+  }
+}
