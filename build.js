@@ -91,10 +91,6 @@ C.contacts.forEach((c, i) => {
   t(o.name, c.name.toUpperCase()); t(o.relation, c.relation); t(o.phone, c.phone);
 });
 t(cfg.footerDate, C.footerDate);
-t(cfg.footer_title, '{brideName} & {groomName}');
-t(cfg.footer_signoff, '#{brideName}Weds{groomName}');
-t(cfg.carouselSubtitle, cfg.carouselSubtitle.text.replace('{groomName} & {brideName}', '{brideName} & {groomName}'));
-t(cfg.timelineSectionSubtitle, cfg.timelineSectionSubtitle.text.replace('{groomName} & {brideName}', '{brideName} & {groomName}'));
 
 data.title = C.pageTitle;
 data.description = C.pageDescription;
@@ -114,7 +110,7 @@ html = html.replace(m[1], () => enc);
 // server-rendered gate (must match client render to avoid hydration mismatch)
 const gateOld = '<span>Rahul</span> &amp;<!-- --> <span>Priya</span>';
 if (!html.includes(gateOld)) throw new Error('gate markup not found');
-html = html.replace(gateOld, '<span>' + C.bride.first + '</span> &amp;<!-- --> <span>' + C.groom.first + '</span>');
+html = html.replace(gateOld, '<span>' + C.groom.first + '</span> &amp;<!-- --> <span>' + C.bride.first + '</span>');
 
 // <head> metadata (title / og / twitter)
 const oldTitle = 'Royal Wedding Website with a Beautiful Palace Theme';
@@ -127,22 +123,6 @@ const page = path.join(chunkDir, '2_37jfhymdbva.js');
 let js = fs.readFileSync(page, 'utf8');
 js = js.replace('`${U} Verma`', '`${U} ' + C.family + '`').replace('`${O} Sharma`', '`${O} ' + C.family + '`');
 for (const lbl of ['Deer Park','Green Park','ग्रीन पार्क','● Sharma Inn',"Haldiram's - Green Park",'ARJUN NAGAR','GAUTAM NAGAR','Masjid Moth','B-12']) { const needle='children:'+JSON.stringify(lbl); if(!js.includes(needle)) throw new Error('label not found '+lbl); js = js.split(needle).join('children:""'); }
-// ---- bride-first ordering (display only; data keys stay semantically correct)
-const rep = (a, b) => { if (js.split(a).length !== 2) throw new Error('patch target not unique/found: ' + a); js = js.replace(a, () => b); };
-// gate + hero get names swapped so the bride is shown first
-rep('(0,t.jsx)(h,{brideName:R.brideName,groomName:R.groomName,', '(0,t.jsx)(h,{brideName:R.groomName,groomName:R.brideName,');
-rep('(0,t.jsx)(K,{sectionRef:X,brideName:R.brideName,groomName:R.groomName,', '(0,t.jsx)(K,{sectionRef:X,brideName:R.groomName,groomName:R.brideName,');
-// couple section: bride card first (left)
-rep('groomTitle:R.groomFamilyTitle,groomFullName:R.groomFullName,groomDetail:R.groomFamilyDetail,brideTitle:R.brideFamilyTitle,brideFullName:R.brideFullName,brideDetail:R.brideFamilyDetail,groomPortrait:ec,bridePortrait:ed,',
-    'groomTitle:R.brideFamilyTitle,groomFullName:R.brideFullName,groomDetail:R.brideFamilyDetail,brideTitle:R.groomFamilyTitle,brideFullName:R.groomFullName,brideDetail:R.groomFamilyDetail,groomPortrait:ed,bridePortrait:ec,');
-// family section: bride's family first
-rep('groomFamilyHeading:R.groomFamilyHeading,brideFamilyHeading:R.brideFamilyHeading,groomFamilyMembers:R.groomFamilyMembers,brideFamilyMembers:R.brideFamilyMembers,',
-    'groomFamilyHeading:R.brideFamilyHeading,brideFamilyHeading:R.groomFamilyHeading,groomFamilyMembers:R.brideFamilyMembers,brideFamilyMembers:R.groomFamilyMembers,');
-// RSVP header / initials, WhatsApp message, footer fallback, browser tab title
-rep('o=[ef,em],Z[17]=em', 'o=[em,ef],Z[17]=em');
-rep('`RSVP for ${n} & ${l}`', '`RSVP for ${l} & ${n}`');
-rep('b=`${n.toUpperCase()} & ${l.toUpperCase()}`', 'b=`${l.toUpperCase()} & ${n.toUpperCase()}`');
-rep('document.title=`${G} & ${Q} — The Royal Gateway`', 'document.title=`${Q} & ${G} - Wedding Invitation`');
 fs.writeFileSync(page, js);
 
 fs.writeFileSync(path.join(OUT, 'index.html'), html);

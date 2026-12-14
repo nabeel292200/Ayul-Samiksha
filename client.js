@@ -14,8 +14,8 @@ module.exports = {
   scratchDate: '20 January 2027',
   scratchTime: '3:00 PM onwards',
   footerDate: 'Wednesday, 20 January 2027',
-  pageTitle: 'Samiksha & Ayul - Wedding Invitation',
-  pageDescription: 'Samiksha Jain weds Ayul Jain on 20 January 2027 at Parvati Greens. Wedding invitation with event details, venues and RSVP.',
+  pageTitle: 'Ayul & Samiksha - Wedding Invitation',
+  pageDescription: 'Ayul Jain weds Samiksha Jain on 20 January 2027 at Parvati Greens. Wedding invitation with event details, venues and RSVP.',
 
   bride: {
     first: 'Samiksha',
@@ -36,7 +36,7 @@ module.exports = {
 
   // Neutral wording: the original story belonged to the previous couple; no new story was supplied.
   story: [
-    { year: '01', dateLabel: 'The Beginning', title: 'WE FIRST MET', description: '{brideName} and {groomName} crossed paths, and a beautiful friendship quietly began.' },
+    { year: '01', dateLabel: 'The Beginning', title: 'WE FIRST MET', description: '{groomName} and {brideName} crossed paths, and a beautiful friendship quietly began.' },
     { year: '02', dateLabel: 'Growing Closer', title: 'A BOND GROWS', description: 'Every shared moment became a memory neither of them wanted to forget.' },
     { year: '03', dateLabel: 'Forever', title: 'A LIFETIME TOGETHER', description: 'With the blessings of both families, they are ready to begin a new journey as one.' },
   ],
