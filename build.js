@@ -159,6 +159,12 @@ fs.writeFileSync(path.join(OUT, 'index.html'), html);
     s = s.replace(re, (all, a) => have(a) ? '/' + a : all);
     fs.writeFileSync(f, s);
   }
+  // client's own photo replaces the palace cut-out shown after the gate opens (see make-hero.py)
+  const img = path.join(OUT, 'assets/image');
+  fs.copyFileSync(path.join(__dirname, 'custom/hero-1734.webp'), path.join(img, '1794978860785-129336031-grand-palace.webp'));
+  fs.copyFileSync(path.join(__dirname, 'custom/hero-1000.webp'), path.join(img, '1794978861178-787079625-grand-palace-1000.webp'));
+  const pg = path.join(chunkDir, '2_37jfhymdbva.js');
+  fs.writeFileSync(pg, fs.readFileSync(pg, 'utf8').replace('alt:"Grand Rajasthani palace gate"', 'alt:"Palitana temples"'));
   console.log('bundled', need.size, 'media files');
   console.log('built', OUT);
 })();
