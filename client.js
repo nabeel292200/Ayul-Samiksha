@@ -20,17 +20,21 @@ module.exports = {
 
   bride: {
     first: 'Samiksha',
+    portrait: 'bride.webp',
     familyMembers: [
-      { role: 'FATHER OF THE BRIDE', name: 'Rakesh Ji Jain' },
-      { role: 'MOTHER OF THE BRIDE', name: 'Pinky Ji Jain' },
+      { role: 'PARENTS OF THE BRIDE', name: 'Rakesh Ji & Pinky Ji Jain', photo: 'bride-parents.webp' },
+      { role: 'BHAIYA & BHABHI', name: 'Ritik Ji & Madhuri Ji', photo: 'bride-bhaiya-bhabhi.webp' },
     ],
     detail: 'Daughter of Rakesh Ji Jain & Pinky Ji Jain',
   },
   groom: {
     first: 'Ayul',
+    portrait: 'groom.webp',
     familyMembers: [
-      { role: 'FATHER OF THE GROOM', name: 'Nitesh Ji Jain' },
-      { role: 'MOTHER OF THE GROOM', name: 'Meghana Ji Jain' },
+      // grandparents' and brother's names were NOT supplied
+      { role: 'GRANDPARENTS', name: '', photo: 'groom-grandparents.webp' },
+      { role: 'PARENTS OF THE GROOM', name: 'Nitesh Ji & Meghana Ji Jain', photo: 'groom-parents.webp' },
+      { role: 'BROTHER OF THE GROOM', name: '', photo: 'groom-brother.webp' },
     ],
     detail: 'Son of Nitesh Ji Jain & Meghana Ji Jain',
   },
@@ -62,6 +66,10 @@ module.exports = {
     { file: 'couple-1.webp', title: 'Together' },
     { file: 'couple-2.webp', title: 'Sangeet Night' },
     { file: 'couple-3.webp', title: 'Happy Moments' },
+    { file: 'couple-4.webp', title: 'In Bloom' },
+    { file: 'couple-5.webp', title: 'Under the Lights' },
+    { file: 'couple-6.webp', title: 'Festive Joy' },
+    { file: 'couple-7.webp', title: 'Side by Side' },
   ],
 
   wishes: [

@@ -50,13 +50,21 @@ C.story.forEach((s, i) => {
 });
 
 const fam = (list, people) => {
-  people.forEach((p, i) => { t(list[i].role, p.role); t(list[i].name, p.name.toUpperCase()); });
+  const tpl = JSON.stringify(list[0]), prefix = list[0].id.split('-')[0];
+  people.forEach((p, i) => {
+    const o = list[i] = JSON.parse(tpl);
+    o.id = prefix + '-' + i; o.role.id = o.id + '-role'; o.name.id = o.id + '-name'; o.portrait.id = o.id + '-img';
+    t(o.role, p.role); t(o.name, p.name.toUpperCase());
+    o.portrait.url = '/assets/image/' + p.photo; o.portrait.alt = p.role;
+  });
   list.length = people.length;
 };
 fam(cfg.groomFamilyMembers, C.groom.familyMembers);
 fam(cfg.brideFamilyMembers, C.bride.familyMembers);
 t(cfg.groomFamilyDetail, C.groom.detail);
 t(cfg.brideFamilyDetail, C.bride.detail);
+cfg.groomPortrait.url = '/assets/image/' + C.groom.portrait;
+cfg.bridePortrait.url = '/assets/image/' + C.bride.portrait;
 
 t(cfg.venueName, C.mainVenue.name);
 t(cfg.location, C.mainVenue.address);
@@ -94,10 +102,13 @@ t(cfg.footerDate, C.footerDate);
 
 C.wishes.forEach((w, i) => t(cfg.initialWishes[i].author, w.author));
 
-// client's own couple photos replace the first three gallery photos
-C.gallery.forEach((g, i) => {
-  const p = cfg.carouselPhotos[i];
+// the gallery holds only the client's own couple photos
+const photoTpl = JSON.stringify(cfg.carouselPhotos[0]);
+cfg.carouselPhotos = C.gallery.map((g, i) => {
+  const p = JSON.parse(photoTpl);
+  p.id = 'photo-' + (i + 1); p.src.id = p.id + '-src'; p.title.id = p.id + '-title';
   p.src.url = '/assets/image/' + g.file; p.src.alt = g.title; t(p.title, g.title);
+  return p;
 });
 
 data.title = C.pageTitle;
@@ -182,7 +193,8 @@ fs.writeFileSync(path.join(OUT, 'index.html'), html);
   const img = path.join(OUT, 'assets/image');
   fs.copyFileSync(path.join(__dirname, 'custom/hero-1734.webp'), path.join(img, '1794978860785-129336031-grand-palace.webp'));
   fs.copyFileSync(path.join(__dirname, 'custom/hero-1000.webp'), path.join(img, '1794978861178-787079625-grand-palace-1000.webp'));
-  for (const g of C.gallery) fs.copyFileSync(path.join(__dirname, 'custom', g.file), path.join(img, g.file));
+  const own = [...C.gallery.map(g => g.file), C.bride.portrait, C.groom.portrait, ...[...C.bride.familyMembers, ...C.groom.familyMembers].map(p => p.photo)];
+  for (const f of own) fs.copyFileSync(path.join(__dirname, 'custom', f), path.join(img, f));
   fs.mkdirSync(path.join(OUT, 'assets/audio'), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'custom/song.mp3'), path.join(OUT, 'assets/audio/song.mp3'));
   const pg = path.join(chunkDir, '2_37jfhymdbva.js');
