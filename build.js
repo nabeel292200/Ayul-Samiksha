@@ -92,6 +92,14 @@ C.contacts.forEach((c, i) => {
 });
 t(cfg.footerDate, C.footerDate);
 
+C.wishes.forEach((w, i) => t(cfg.initialWishes[i].author, w.author));
+
+// client's own couple photos replace the first three gallery photos
+C.gallery.forEach((g, i) => {
+  const p = cfg.carouselPhotos[i];
+  p.src.url = '/assets/image/' + g.file; p.src.alt = g.title; t(p.title, g.title);
+});
+
 data.title = C.pageTitle;
 data.description = C.pageDescription;
 
@@ -128,6 +136,17 @@ fs.writeFileSync(page, js);
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 // og/twitter preview image is the previous client's thumbnail -> drop it
 html = html.replace(/<meta property="og:image"[^>]*>/, '').replace(/<meta name="twitter:image"[^>]*>/, '');
+
+// background song: starts on the first tap/click (browsers block autoplay), with a play/pause button
+const player = `<audio id="bg-song" src="/assets/audio/song.mp3" loop preload="auto"></audio>
+<button id="bg-song-btn" aria-label="Play or pause music" style="position:fixed;right:16px;bottom:16px;z-index:99999;width:46px;height:46px;border-radius:50%;border:1px solid rgba(212,175,55,.7);background:rgba(60,20,20,.85);color:#f5deb3;font-size:20px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)">&#9835;</button>
+<script>(function(){var a=document.getElementById('bg-song'),b=document.getElementById('bg-song-btn'),on=false;a.volume=.6;
+function ui(){b.style.opacity=on?'1':'.6';b.innerHTML=on?'&#10074;&#10074;':'&#9835;';}
+function play(){a.play().then(function(){on=true;ui();}).catch(function(){});}
+function first(){document.removeEventListener('click',first,true);document.removeEventListener('touchend',first,true);play();}
+document.addEventListener('click',first,true);document.addEventListener('touchend',first,true);
+b.addEventListener('click',function(e){e.stopPropagation();document.removeEventListener('click',first,true);document.removeEventListener('touchend',first,true);if(on){a.pause();on=false;ui();}else play();});ui();})();</script>`;
+html = html.replace('</body>', () => player + '</body>');
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 
 // ---------------------------------------------------------------- bundle remote media locally (original assets, unchanged)
@@ -163,6 +182,9 @@ fs.writeFileSync(path.join(OUT, 'index.html'), html);
   const img = path.join(OUT, 'assets/image');
   fs.copyFileSync(path.join(__dirname, 'custom/hero-1734.webp'), path.join(img, '1794978860785-129336031-grand-palace.webp'));
   fs.copyFileSync(path.join(__dirname, 'custom/hero-1000.webp'), path.join(img, '1794978861178-787079625-grand-palace-1000.webp'));
+  for (const g of C.gallery) fs.copyFileSync(path.join(__dirname, 'custom', g.file), path.join(img, g.file));
+  fs.mkdirSync(path.join(OUT, 'assets/audio'), { recursive: true });
+  fs.copyFileSync(path.join(__dirname, 'custom/song.mp3'), path.join(OUT, 'assets/audio/song.mp3'));
   const pg = path.join(chunkDir, '2_37jfhymdbva.js');
   fs.writeFileSync(pg, fs.readFileSync(pg, 'utf8').replace('alt:"Grand Rajasthani palace gate"', 'alt:"Palitana temples"'));
   console.log('bundled', need.size, 'media files');
