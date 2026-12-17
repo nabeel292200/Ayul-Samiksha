@@ -142,6 +142,16 @@ const page = path.join(chunkDir, '2_37jfhymdbva.js');
 let js = fs.readFileSync(page, 'utf8');
 js = js.replace('`${U} Verma`', '`${U} ' + C.family + '`').replace('`${O} Sharma`', '`${O} ' + C.family + '`');
 for (const lbl of ['Deer Park','Green Park','ग्रीन पार्क','● Sharma Inn',"Haldiram's - Green Park",'ARJUN NAGAR','GAUTAM NAGAR','Masjid Moth','B-12']) { const needle='children:'+JSON.stringify(lbl); if(!js.includes(needle)) throw new Error('label not found '+lbl); js = js.split(needle).join('children:""'); }
+
+// "Save the date" reveal card: richer look (gold double border, ornament, gradient, glow)
+{
+  const old = 'absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-white/20 bg-white/95 px-6 text-center shadow-lg';
+  if (!js.includes(old)) throw new Error('scratch card classes not found');
+  js = js.replace(old, 'absolute inset-0 flex flex-col items-center justify-center rounded-2xl border-2 border-amber-500/70 bg-gradient-to-b from-amber-50 via-white to-rose-50 px-6 text-center shadow-[0_0_28px_rgba(212,160,55,.45),inset_0_0_0_5px_rgba(255,255,255,.9),inset_0_0_0_6px_rgba(190,120,40,.35)]');
+  js = js.replace('children:"Save the Date"}),(0,t.jsx)("p",{className:"mt-2', 'children:"\u2726 Save the Date \u2726"}),(0,t.jsx)("p",{className:"mt-2');
+  js = js.replace('className:"font-playfair text-2xl font-bold text-stone-800",children:a', 'className:"font-playfair text-2xl font-bold text-rose-900",children:a');
+  js = js.replace('className:"mt-2 font-cormorant text-3xl font-bold text-stone-900",children:i', 'className:"mt-2 font-cormorant text-4xl font-bold text-amber-700",children:i');
+}
 fs.writeFileSync(page, js);
 
 fs.writeFileSync(path.join(OUT, 'index.html'), html);

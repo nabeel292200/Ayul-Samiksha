@@ -3,7 +3,7 @@ const PARVATI_ADDR = 'Mohankheda Road, Mohankheda, Madhya Pradesh';
 const PARVATI_LINK = 'https://maps.app.goo.gl/y7oRGQuV68tA9zNr6?g_st=ic'; // link supplied by client
 const PARVATI_EMBED = 'https://maps.google.com/maps?q=Parvati+Greens,+Mohankheda+Road,+Indore+-+Ahmedabad+Hwy,+Mohankheda,+Madhya+Pradesh+454116';
 const MAHAVIR_LINK = 'https://maps.app.goo.gl/cv2ftYrH6LtK8KWSA?g_st=iw'; // link supplied by client
-const MAHAVIR_EMBED = 'https://maps.google.com/maps?q=Mahavir+Villa,+Rajgarh';
+const MAHAVIR_EMBED = 'https://maps.google.com/maps?q=22.6787001,74.9442683&z=17';
 
 // NOTE: dates for Bandoli / Mamera / Sangeet were NOT supplied. 19 Jan 2027 (day before the wedding) is a placeholder.
 const PRE = '2027-01-19', PRE_DAY = 'Tuesday';
@@ -32,7 +32,7 @@ module.exports = {
     portrait: 'groom.webp',
     familyMembers: [
       // grandparents' and brother's names were NOT supplied
-      { role: 'GRANDPARENTS', name: '', photo: 'groom-grandparents.webp' },
+      { role: 'GRANDPARENTS', name: 'Shree Manohar Ji & Sarita Jain', photo: 'groom-grandparents.webp' },
       { role: 'PARENTS OF THE GROOM', name: 'Nitesh Ji & Meghana Ji Jain', photo: 'groom-parents.webp' },
       { role: 'BROTHER OF THE GROOM', name: '', photo: 'groom-brother.webp' },
     ],
@@ -79,9 +79,9 @@ module.exports = {
   ],
 
   // Phone numbers were NOT supplied. Fill these in.
-  rsvpPhone: '',
+  rsvpPhone: '+919752282626',
   contacts: [
-    { name: 'Nitesh Ji Jain', relation: "Groom's Father", phone: '' },
-    { name: 'Rakesh Ji Jain', relation: "Bride's Father", phone: '' },
+    { name: 'Nitesh Ji Jain', relation: "Groom's Father", phone: '+919893795505' },
+    { name: 'Rakesh Ji Jain', relation: "Bride's Father", phone: '+919752282626' },
   ],
 };
