@@ -1,0 +1,48 @@
+
+/* ---- Parmatma rising behind the temples (hero) ---- */
+.pm{position:absolute;left:50%;bottom:66%;height:min(60vw,27svh,max(24vw,100svh - 51.3vw - 335px));aspect-ratio:820/908;transform:translateX(-50%);pointer-events:none}
+/* sizes above/below keep the crown clear of the date line on short screens */
+@media (min-width:768px){.pm{bottom:71%;height:min(27svh,max(16vw,100svh - 41.5vw - 440px))}}
+.pm-rise{position:relative;height:100%;animation:3.2s cubic-bezier(.22,1,.36,1) 1.9s both pm-rise}
+.pm-rise img{position:relative;display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 0 10px rgba(255,226,150,.95)) drop-shadow(0 0 26px rgba(255,190,80,.65))}
+.pm-halo,.pm-rays{position:absolute;left:50%;top:42%;border-radius:50%;translate:-50% -50%}
+.pm-halo{width:165%;aspect-ratio:1;background:radial-gradient(circle,#fffbe6 0 22%,rgba(255,232,160,.85) 36%,rgba(255,205,110,.35) 54%,transparent 70%);animation:5s ease-in-out infinite pm-glow}
+.pm-rays{width:210%;aspect-ratio:1;background:repeating-conic-gradient(rgba(255,244,200,.6) 0 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 25%,transparent 68%);mask-image:radial-gradient(circle,#000 25%,transparent 68%);animation:70s linear infinite pm-spin}
+@keyframes pm-rise{0%{opacity:0;transform:translateY(75%) scale(.6)}45%{opacity:1}to{opacity:1;transform:none}}
+@keyframes pm-glow{50%{opacity:.72;scale:1.06}}
+@keyframes pm-spin{to{rotate:360deg}}
+
+/* ---- Save the date calendar ---- */
+.dr-title{color:#9e141e}
+.dr-card{position:relative;width:100%;max-width:350px;margin:64px auto 0;padding:54px 22px 24px;color:#5b1a1f;border:1.5px solid #d4a037;border-radius:175px 175px 18px 18px;background:linear-gradient(#fffdf6,#fff3dc 60%,#fbe3cf);box-shadow:0 14px 34px rgba(140,60,20,.2),inset 0 0 0 6px #fffaf0,inset 0 0 0 7px rgba(212,160,55,.55)}
+.dr-medal{position:absolute;left:50%;top:-38px;width:76px;height:76px;margin-left:-38px;perspective:420px}
+.dr-coin{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-size:20px;line-height:1;color:#f9dfa0;background:radial-gradient(circle at 35% 28%,#c93643,#8d101b 58%,#5d0811);border:2px solid #e3b650;box-shadow:0 5px 14px rgba(90,10,15,.45),inset 0 0 0 4px #8d101b,inset 0 0 0 5px rgba(240,205,120,.75)}
+.dr-in .dr-coin{animation:2.6s cubic-bezier(.2,.75,.25,1) both dr-coin}
+@keyframes dr-coin{0%{transform:rotateY(1440deg) scale(.5)}to{transform:none}}
+.dr-month{margin:0 0 8px;opacity:0;transform:translateY(10px);transition:.8s .3s}
+.dr-month .font-great-vibes{font-size:40px;line-height:1.15;color:#9e141e}
+.dr-year{font-size:22px;font-weight:600;color:#93600f}
+.dr-week,.dr-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.dr-week{margin-bottom:4px;font-size:15px;font-weight:700;color:#93600f;opacity:0;transition:opacity .7s .45s}
+.dr-grid{position:relative}
+.dr-day{position:relative;z-index:1;display:grid;place-items:center;height:36px;font-size:19px;font-weight:600;font-variant-numeric:lining-nums;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s,color .3s}
+.dr-in :is(.dr-month,.dr-week,.dr-day){opacity:1;transform:none}
+.dr-done .dr-the-day{color:#fff7e2;font-weight:700;transition-delay:0s!important}
+.dr-heart{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;opacity:0;transition:opacity .4s 1.6s}
+.dr-in .dr-heart{opacity:1}
+.dr-heart svg{display:block;width:100%;height:100%;overflow:visible;fill:rgba(224,82,122,.28);stroke:#9e141e;stroke-width:1.2;transition:fill .35s}
+.dr-done .dr-heart svg{fill:#a91522;stroke:#e3b650;animation:.7s cubic-bezier(.3,1.6,.5,1) dr-land,1.8s ease-in-out .9s infinite dr-beat}
+@keyframes dr-land{0%{transform:scale(1)}40%{transform:scale(1.65)}to{transform:scale(1)}}
+@keyframes dr-beat{50%{transform:scale(1.12)}}
+.dr-petals{position:absolute;left:50%;top:50%}
+.dr-petals i{position:absolute;width:9px;height:7px;margin:-4px;border-radius:80% 10% 80% 10%;background:var(--c);opacity:0}
+.dr-done .dr-petals i{animation:1.7s cubic-bezier(.15,.8,.35,1) dr-petal}
+@keyframes dr-petal{0%{opacity:1;transform:scale(.3)}60%{opacity:1}to{opacity:0;transform:translate(var(--x),calc(var(--y) + 34px)) rotate(var(--r))}}
+.dr-result{margin-top:12px;padding-top:12px;border-top:1px solid rgba(212,160,55,.55);opacity:0;transform:translateY(12px);transition:.8s .25s}
+.dr-done .dr-result{opacity:1;transform:none}
+.dr-head{font-size:29px;line-height:1.2;color:#9e141e}
+.dr-date{margin-top:4px;font-size:21px;line-height:1.25;font-weight:700;font-variant-numeric:lining-nums}
+.dr-time{font-size:18px;font-weight:600;color:#85560c;font-variant-numeric:lining-nums}
+.dr-foot{margin-top:20px;font-size:18px;font-weight:600;color:#5b1a1f}
+.dr-add{display:inline-block;padding:10px 12px;font-size:18px;font-weight:700;color:#9e141e;text-decoration:underline;text-underline-offset:4px}
+@media (prefers-reduced-motion:reduce){.pm-rise,.pm-halo,.pm-rays,.dr-in .dr-coin,.dr-done .dr-heart svg,.dr-done .dr-petals i{animation:none}}

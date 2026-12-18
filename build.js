@@ -143,15 +143,26 @@ let js = fs.readFileSync(page, 'utf8');
 js = js.replace('`${U} Verma`', '`${U} ' + C.family + '`').replace('`${O} Sharma`', '`${O} ' + C.family + '`');
 for (const lbl of ['Deer Park','Green Park','ग्रीन पार्क','● Sharma Inn',"Haldiram's - Green Park",'ARJUN NAGAR','GAUTAM NAGAR','Masjid Moth','B-12']) { const needle='children:'+JSON.stringify(lbl); if(!js.includes(needle)) throw new Error('label not found '+lbl); js = js.split(needle).join('children:""'); }
 
-// "Save the date" reveal card: richer look (gold double border, ornament, gradient, glow)
+const swap = (from, to) => { if (js.split(from).length !== 2) throw new Error('expected exactly one match: ' + from.slice(0, 60)); js = js.replace(from, () => to); };
+
+// "Save the date": calendar reveal instead of the scratch card (custom/date-reveal.js)
 {
-  const old = 'absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-white/20 bg-white/95 px-6 text-center shadow-lg';
-  if (!js.includes(old)) throw new Error('scratch card classes not found');
-  js = js.replace(old, 'absolute inset-0 flex flex-col items-center justify-center rounded-2xl border-2 border-amber-500/70 bg-gradient-to-b from-amber-50 via-white to-rose-50 px-6 text-center shadow-[0_0_28px_rgba(212,160,55,.45),inset_0_0_0_5px_rgba(255,255,255,.9),inset_0_0_0_6px_rgba(190,120,40,.35)]');
-  js = js.replace('children:"Save the Date"}),(0,t.jsx)("p",{className:"mt-2', 'children:"\u2726 Save the Date \u2726"}),(0,t.jsx)("p",{className:"mt-2');
-  js = js.replace('className:"font-playfair text-2xl font-bold text-stone-800",children:a', 'className:"font-playfair text-2xl font-bold text-rose-900",children:a');
-  js = js.replace('className:"mt-2 font-cormorant text-3xl font-bold text-stone-900",children:i', 'className:"mt-2 font-cormorant text-4xl font-bold text-amber-700",children:i');
+  const a = js.indexOf('({promptText:e='), b = js.indexOf(';function er(e)', a);
+  if (a < 0 || b < 0) throw new Error('scratch card component not found');
+  const comp = fs.readFileSync(path.join(__dirname, 'custom/date-reveal.js'), 'utf8').trim()
+    .replace('__DATE__', C.scratchDate).replace('__INITIALS__', C.groom.first[0] + ' & ' + C.bride.first[0]);
+  js = js.slice(0, a) + comp + js.slice(b);
 }
+
+// Parmatma rises behind the temples once the gate has opened (image: make-parmatma.py)
+swap('rgw-hero-palace-image relative w-[150%] shrink-0 md:w-[112%]",children:[p,g,',
+  'rgw-hero-palace-image relative w-[150%] shrink-0 md:w-[112%]",children:[p,(0,t.jsx)("div",{className:"pm",children:(0,t.jsxs)("div",{className:"pm-rise",children:[(0,t.jsx)("div",{className:"pm-rays"}),(0,t.jsx)("div",{className:"pm-halo"}),(0,t.jsx)("img",{src:"/assets/image/parmatma.webp",alt:"Parmatma",width:820,height:908})]})}),g,');
+// venue maps: use the client's exact pin and link (the template searched Google for the venue name and found the wrong place)
+swap('$=f(N,r,o,"embed"),k=f(N,r,o,"directions")', '$=e.mapEmbedUrl.url+"&output=embed",k=e.directionsUrl.url');
+// template bug: its scroll listener re-dispatched its own event forever (stack overflow on every scroll)
+swap('function tA(){window.dispatchEvent(new Event("scroll"))}', 'function tA(e){e.isTrusted&&e.target!==document&&window.dispatchEvent(new Event("scroll"))}');
+fs.appendFileSync(path.join(chunkDir, '2u_xhtbz498vi.css'), fs.readFileSync(path.join(__dirname, 'custom/extra.css')));
+
 fs.writeFileSync(page, js);
 
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
@@ -161,7 +172,7 @@ html = html.replace(/<meta property="og:image"[^>]*>/, '').replace(/<meta name="
 // background song: starts on the first tap/click (browsers block autoplay), with a play/pause button
 const player = `<audio id="bg-song" src="/assets/audio/song.mp3" loop preload="auto"></audio>
 <button id="bg-song-btn" aria-label="Play or pause music" style="position:fixed;right:16px;bottom:16px;z-index:99999;width:46px;height:46px;border-radius:50%;border:1px solid rgba(212,175,55,.7);background:rgba(60,20,20,.85);color:#f5deb3;font-size:20px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)">&#9835;</button>
-<script>(function(){var a=document.getElementById('bg-song'),b=document.getElementById('bg-song-btn'),on=false;a.volume=.6;
+<script>new Image().src='/assets/image/parmatma.webp';(function(){var a=document.getElementById('bg-song'),b=document.getElementById('bg-song-btn'),on=false;a.volume=.6;
 function ui(){b.style.opacity=on?'1':'.6';b.innerHTML=on?'&#10074;&#10074;':'&#9835;';}
 function play(){a.play().then(function(){on=true;ui();}).catch(function(){});}
 function first(){document.removeEventListener('click',first,true);document.removeEventListener('touchend',first,true);play();}
@@ -203,10 +214,16 @@ fs.writeFileSync(path.join(OUT, 'index.html'), html);
   const img = path.join(OUT, 'assets/image');
   fs.copyFileSync(path.join(__dirname, 'custom/hero-1734.webp'), path.join(img, '1794978860785-129336031-grand-palace.webp'));
   fs.copyFileSync(path.join(__dirname, 'custom/hero-1000.webp'), path.join(img, '1794978861178-787079625-grand-palace-1000.webp'));
-  const own = [...C.gallery.map(g => g.file), C.bride.portrait, C.groom.portrait, ...[...C.bride.familyMembers, ...C.groom.familyMembers].map(p => p.photo)];
+  const own = ['parmatma.webp', ...C.gallery.map(g => g.file), C.bride.portrait, C.groom.portrait, ...[...C.bride.familyMembers, ...C.groom.familyMembers].map(p => p.photo)];
   for (const f of own) fs.copyFileSync(path.join(__dirname, 'custom', f), path.join(img, f));
   fs.mkdirSync(path.join(OUT, 'assets/audio'), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'custom/song.mp3'), path.join(OUT, 'assets/audio/song.mp3'));
+  // "Add to calendar" file (the length is a nominal 4 hours: only the start time was supplied)
+  const utc = new Date(C.weddingISO).toISOString().replace(/[-:]|\.\d+/g, '');
+  fs.writeFileSync(path.join(OUT, 'assets/wedding.ics'), ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wedding Invitation//EN', 'BEGIN:VEVENT',
+    'UID:wedding-' + utc + '@invitation', 'DTSTAMP:' + utc, 'DTSTART:' + utc, 'DURATION:PT4H',
+    'SUMMARY:' + C.groom.first + ' & ' + C.bride.first + ' - Wedding',
+    'LOCATION:' + (C.mainVenue.name + ', ' + C.mainVenue.address).replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'));
   const pg = path.join(chunkDir, '2_37jfhymdbva.js');
   fs.writeFileSync(pg, fs.readFileSync(pg, 'utf8').replace('alt:"Grand Rajasthani palace gate"', 'alt:"Palitana temples"'));
   console.log('bundled', need.size, 'media files');

@@ -31,7 +31,7 @@ module.exports = {
     first: 'Ayul',
     portrait: 'groom.webp',
     familyMembers: [
-      // grandparents' and brother's names were NOT supplied
+      // brother's name was NOT supplied
       { role: 'GRANDPARENTS', name: 'Shree Manohar Ji & Sarita Jain', photo: 'groom-grandparents.webp' },
       { role: 'PARENTS OF THE GROOM', name: 'Nitesh Ji & Meghana Ji Jain', photo: 'groom-parents.webp' },
       { role: 'BROTHER OF THE GROOM', name: '', photo: 'groom-brother.webp' },
@@ -78,7 +78,6 @@ module.exports = {
     { author: 'The Jain Family, Family friends' },
   ],
 
-  // Phone numbers were NOT supplied. Fill these in.
   rsvpPhone: '+919752282626',
   contacts: [
     { name: 'Nitesh Ji Jain', relation: "Groom's Father", phone: '+919893795505' },
