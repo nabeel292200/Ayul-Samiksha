@@ -35,4 +35,11 @@
     clearInterval(find);
     new IntersectionObserver(function (e) { hero.toggleAttribute('data-rgw-off', !e[e.length - 1].isIntersecting); }).observe(hero);
   }, 500);
+  // Pinching in makes iPhones re-draw every animated, shadowed or blurred layer at the larger size, which runs
+  // Safari out of memory ("A problem repeatedly occurred"). While zoomed in, switch those effects off.
+  var vv = window.visualViewport, root = document.documentElement;
+  if (vv) {
+    var zt, setZ = function () { root.classList.toggle('rgw-zoomed', vv.scale > 1.02); };
+    vv.addEventListener('resize', function () { clearTimeout(zt); setZ(); zt = setTimeout(setZ, 250); });
+  }
 })();

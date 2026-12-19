@@ -49,3 +49,7 @@
 
 /* ---- iPhone memory: off-screen decorations stop animating ---- */
 [data-rgw-off] :is(.pm-halo,.pm-rays,.rgw-dust,.rgw-petal,.rgw-tumble,.rgw-twinkle,.rgw-pool){animation:none}
+
+/* While pinch-zoomed (class set in player.js): no animations, shadows, blurs or canvases, so Safari does not run out of memory */
+.rgw-zoomed *,.rgw-zoomed *::before,.rgw-zoomed *::after{animation:none!important;transition:none!important;will-change:auto!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
+.rgw-zoomed canvas,.rgw-zoomed .pm-halo,.rgw-zoomed .pm-rays{display:none!important}
