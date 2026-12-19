@@ -70,10 +70,11 @@ t(cfg.venueName, C.mainVenue.name);
 t(cfg.location, C.mainVenue.address);
 
 // events (timeline) – keep the original object shape, re-use the original entries as templates
-const evTpl = cfg.timelineSectionEvents;
+// the spare 5th template entry (reception) becomes Chaak, so the wedding keeps the id "wedding" that the page looks up
+const evTpl = [cfg.timelineSectionEvents[4], ...cfg.timelineSectionEvents.slice(0, 4)];
 const events = C.events.map((e, i) => {
   const o = evTpl[i];
-  t(o.name, e.name); t(o.date, e.date); t(o.time, e.time); t(o.venue, e.venue);
+  t(o.label, 'EVENT ' + (i + 1)); t(o.name, e.name); t(o.date, e.date); t(o.time, e.time); t(o.venue, e.venue);
   t(o.attire, e.attire); t(o.icon, e.icon); t(o.day, e.day); t(o.address, e.address);
   o.mapUrl.url = e.mapUrl;
   if (e.sublabel) { if (o.sublabel) t(o.sublabel, e.sublabel); } else delete o.sublabel;
@@ -85,7 +86,8 @@ t(cfg.timelineSectionEyebrow, C.timelineEyebrow);
 // venues list (kept in step with the events)
 const vTpl = cfg.venuesList;
 cfg.venuesList = C.venues.map((v, i) => {
-  const o = vTpl[i];
+  const o = vTpl[i] || JSON.parse(JSON.stringify(vTpl[0]).replace(/"ven-1-/g, '"ven-' + (i + 1) + '-'));
+  if (!vTpl[i]) o.id = 'venue-' + (i + 1);
   t(o.name, v.name); t(o.celebrations, v.celebrations); t(o.address, v.address);
   t(o.date, v.date); t(o.time, v.time);
   o.directionsUrl.url = v.directionsUrl; o.mapEmbedUrl.url = v.embedUrl;
@@ -116,7 +118,7 @@ data.description = C.pageDescription;
 
 // internal ids that still carry the previous client's names (not visible, renamed for cleanliness)
 const idMap = { 'story-2019':'story-1','story-2021':'story-2','story-2025':'story-3','sharma-residence':'venue-1','grand-lawns':'venue-2','contact-rohan':'contact-1','contact-nisha':'contact-2',
-  'haldi':'bandoli','evt-haldi-':'evt-bandoli-','mehndi':'mamera','evt-mehndi-':'evt-mamera-' };
+  'haldi':'bandoli','evt-haldi-':'evt-bandoli-','mehndi':'mamera','evt-mehndi-':'evt-mamera-','reception':'chaak','evt-reception-':'evt-chaak-' };
 let dataStr = JSON.stringify(data);
 for (const [a, b] of Object.entries(idMap)) dataStr = dataStr.split('"id":"' + a + (a.endsWith('-') ? '' : '"')).join('"id":"' + b + (a.endsWith('-') ? '' : '"'));
 Object.assign(data, JSON.parse(dataStr));
@@ -161,6 +163,8 @@ swap('rgw-hero-palace-image relative w-[150%] shrink-0 md:w-[112%]",children:[p,
 swap('$=f(N,r,o,"embed"),k=f(N,r,o,"directions")', '$=e.mapEmbedUrl.url+"&output=embed",k=e.directionsUrl.url');
 // template bug: its scroll listener re-dispatched its own event forever (stack overflow on every scroll)
 swap('function tA(){window.dispatchEvent(new Event("scroll"))}', 'function tA(e){e.isTrusted&&e.target!==document&&window.dispatchEvent(new Event("scroll"))}');
+// gate: zooming the full-screen picture 7x needs a huge texture on iPhones; it is fully covered by the fade at the end anyway
+swap('scale(7)', 'scale(3)');
 fs.appendFileSync(path.join(chunkDir, '2u_xhtbz498vi.css'), fs.readFileSync(path.join(__dirname, 'custom/extra.css')));
 
 fs.writeFileSync(page, js);
@@ -169,15 +173,10 @@ fs.writeFileSync(path.join(OUT, 'index.html'), html);
 // og/twitter preview image is the previous client's thumbnail -> drop it
 html = html.replace(/<meta property="og:image"[^>]*>/, '').replace(/<meta name="twitter:image"[^>]*>/, '');
 
-// background song: starts on the first tap/click (browsers block autoplay), with a play/pause button
-const player = `<audio id="bg-song" src="/assets/audio/song.mp3" loop preload="auto"></audio>
+// background song and zoom guard: see custom/player.js
+const player = `<audio id="bg-song" src="/assets/audio/song.mp3" loop preload="auto" playsinline></audio>
 <button id="bg-song-btn" aria-label="Play or pause music" style="position:fixed;right:16px;bottom:16px;z-index:99999;width:46px;height:46px;border-radius:50%;border:1px solid rgba(212,175,55,.7);background:rgba(60,20,20,.85);color:#f5deb3;font-size:20px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)">&#9835;</button>
-<script>new Image().src='/assets/image/parmatma.webp';(function(){var a=document.getElementById('bg-song'),b=document.getElementById('bg-song-btn'),on=false;a.volume=.6;
-function ui(){b.style.opacity=on?'1':'.6';b.innerHTML=on?'&#10074;&#10074;':'&#9835;';}
-function play(){a.play().then(function(){on=true;ui();}).catch(function(){});}
-function first(){document.removeEventListener('click',first,true);document.removeEventListener('touchend',first,true);play();}
-document.addEventListener('click',first,true);document.addEventListener('touchend',first,true);
-b.addEventListener('click',function(e){e.stopPropagation();document.removeEventListener('click',first,true);document.removeEventListener('touchend',first,true);if(on){a.pause();on=false;ui();}else play();});ui();})();</script>`;
+<script>new Image().src='/assets/image/parmatma.webp';${fs.readFileSync(path.join(__dirname, 'custom/player.js'), 'utf8')}</script>`;
 html = html.replace('</body>', () => player + '</body>');
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 

@@ -5,8 +5,9 @@ const PARVATI_EMBED = 'https://maps.google.com/maps?q=Parvati+Greens,+Mohankheda
 const MAHAVIR_LINK = 'https://maps.app.goo.gl/cv2ftYrH6LtK8KWSA?g_st=iw'; // link supplied by client
 const MAHAVIR_EMBED = 'https://maps.google.com/maps?q=22.6787001,74.9442683&z=17';
 
-// NOTE: dates for Bandoli / Mamera / Sangeet were NOT supplied. 19 Jan 2027 (day before the wedding) is a placeholder.
+// Bandoli, Mamera and Sangeet on 19 Jan 2027: confirmed by the client.
 const PRE = '2027-01-19', PRE_DAY = 'Tuesday';
+const CHAAK = '2027-01-18', CHAAK_DAY = 'Monday';
 const WED = '2027-01-20', WED_DAY = 'Wednesday';
 
 module.exports = {
@@ -31,10 +32,9 @@ module.exports = {
     first: 'Ayul',
     portrait: 'groom.webp',
     familyMembers: [
-      // brother's name was NOT supplied
-      { role: 'GRANDPARENTS', name: 'Shree Manohar Ji & Sarita Jain', photo: 'groom-grandparents.webp' },
+      { role: 'GRANDPARENTS', name: 'Manohar Ji & Sarita Ji Jain', photo: 'groom-grandparents.webp' },
       { role: 'PARENTS OF THE GROOM', name: 'Nitesh Ji & Meghana Ji Jain', photo: 'groom-parents.webp' },
-      { role: 'BROTHER OF THE GROOM', name: '', photo: 'groom-brother.webp' },
+      { role: 'BROTHER OF THE GROOM', name: 'Mit Jain', photo: 'groom-brother.webp' },
     ],
     detail: 'Son of Nitesh Ji Jain & Meghana Ji Jain',
   },
@@ -47,9 +47,10 @@ module.exports = {
   ],
 
   mainVenue: { name: 'Parvati Greens', address: PARVATI_ADDR },
-  timelineEyebrow: '4 celebrations',
+  timelineEyebrow: '5 celebrations',
 
   events: [
+    { name: 'Chaak', date: CHAAK, time: '15:00', day: CHAAK_DAY, venue: 'Mahavir Villa', address: 'Rajgarh', attire: 'Traditional', icon: 'crown', mapUrl: MAHAVIR_LINK },
     { name: 'Bandoli', date: PRE, time: '10:00', day: PRE_DAY, venue: 'Mahavir Villa', address: 'Rajgarh', attire: 'Traditional', icon: 'sun', mapUrl: MAHAVIR_LINK },
     { name: 'Mamera', date: PRE, time: '15:00', day: PRE_DAY, venue: 'Parvati Greens', address: PARVATI_ADDR, attire: 'Traditional', icon: 'sparkles', mapUrl: PARVATI_LINK },
     { name: 'Sangeet', date: PRE, time: '19:00', day: PRE_DAY, venue: 'Parvati Greens', address: PARVATI_ADDR, attire: 'Festive, Indo-Western', icon: 'music', mapUrl: PARVATI_LINK },
@@ -57,6 +58,7 @@ module.exports = {
   ],
 
   venues: [
+    { name: 'MAHAVIR VILLA', celebrations: 'Chaak', address: 'Rajgarh', date: CHAAK, time: '15:00', directionsUrl: MAHAVIR_LINK, embedUrl: MAHAVIR_EMBED },
     { name: 'MAHAVIR VILLA', celebrations: 'Bandoli', address: 'Rajgarh', date: PRE, time: '10:00', directionsUrl: MAHAVIR_LINK, embedUrl: MAHAVIR_EMBED },
     { name: 'PARVATI GREENS', celebrations: 'Mamera & Sangeet', address: PARVATI_ADDR, date: PRE, time: '15:00', directionsUrl: PARVATI_LINK, embedUrl: PARVATI_EMBED },
     { name: '{venueName}', celebrations: 'Wedding', address: '{location}', date: WED, time: '15:00', directionsUrl: PARVATI_LINK, embedUrl: PARVATI_EMBED },
