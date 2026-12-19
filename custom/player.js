@@ -35,8 +35,4 @@
     clearInterval(find);
     new IntersectionObserver(function (e) { hero.toggleAttribute('data-rgw-off', !e[e.length - 1].isIntersecting); }).observe(hero);
   }, 500);
-
-  // Pinch zoom makes iPhones redraw every animated layer at the larger size until Safari runs out of memory.
-  ['gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
-  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 })();

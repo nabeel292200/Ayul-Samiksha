@@ -47,6 +47,5 @@
 .dr-add{display:inline-block;padding:10px 12px;font-size:18px;font-weight:700;color:#9e141e;text-decoration:underline;text-underline-offset:4px}
 @media (prefers-reduced-motion:reduce){.pm-rise,.pm-halo,.pm-rays,.dr-in .dr-coin,.dr-done .dr-heart svg,.dr-done .dr-petals i{animation:none}}
 
-/* ---- iPhone memory: no pinch zoom (see player.js), and off-screen decorations stop animating ---- */
-html{touch-action:pan-x pan-y}
+/* ---- iPhone memory: off-screen decorations stop animating ---- */
 [data-rgw-off] :is(.pm-halo,.pm-rays,.rgw-dust,.rgw-petal,.rgw-tumble,.rgw-twinkle,.rgw-pool){animation:none}
