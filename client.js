@@ -1,5 +1,5 @@
 // All client-specific details live here. Everything else is the untouched original design.
-const PARVATI_ADDR = 'Mohankheda Road, Mohankheda, Madhya Pradesh';
+const PARVATI_ADDR = 'Parvati Greens, Mohankheda Road, Mohankheda, Madhya Pradesh';
 const PARVATI_LINK = 'https://maps.app.goo.gl/y7oRGQuV68tA9zNr6?g_st=ic'; // link supplied by client
 const PARVATI_EMBED = 'https://maps.google.com/maps?q=Parvati+Greens,+Mohankheda+Road,+Indore+-+Ahmedabad+Hwy,+Mohankheda,+Madhya+Pradesh+454116';
 const MAHAVIR_LINK = 'https://maps.app.goo.gl/cv2ftYrH6LtK8KWSA?g_st=iw'; // link supplied by client

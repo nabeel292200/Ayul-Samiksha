@@ -222,7 +222,7 @@ fs.writeFileSync(path.join(OUT, 'index.html'), html);
   fs.writeFileSync(path.join(OUT, 'assets/wedding.ics'), ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wedding Invitation//EN', 'BEGIN:VEVENT',
     'UID:wedding-' + utc + '@invitation', 'DTSTAMP:' + utc, 'DTSTART:' + utc, 'DURATION:PT4H',
     'SUMMARY:' + C.groom.first + ' & ' + C.bride.first + ' - Wedding',
-    'LOCATION:' + (C.mainVenue.name + ', ' + C.mainVenue.address).replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'));
+    'LOCATION:' + C.mainVenue.address.replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'));
   const pg = path.join(chunkDir, '2_37jfhymdbva.js');
   fs.writeFileSync(pg, fs.readFileSync(pg, 'utf8').replace('alt:"Grand Rajasthani palace gate"', 'alt:"Palitana temples"'));
   console.log('bundled', need.size, 'media files');
